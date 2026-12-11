@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niche radar</title>
+<meta name="claude:search" content="A YouTube niche research tool for finding fast-growing new channels, outlier videos and under-served niches, with saved-channel tracking. You type keywords, filter by channel age, subscribers and views, and compare niches by opportunity score. Navy header with white panels and magenta highlights, like a channel-analytics dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f8,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1430,#e8ecf7);--mute:light-dark(#56607a,#9aa6c4);
+--line:light-dark(#dfe3ee,#1f2d55);--band:#0b1f4b;--acc:#e0115f;--accs:light-dark(#fde7ef,#3a0c22);--good:light-dark(#0b7a43,#4fd18b);--soft:light-dark(#eef1f8,#13214a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:20px 0}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:4px 0 0;color:#b9c4e4;font-size:15px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{border-radius:99px;padding:6px 12px;font-size:14px;background:#ffffff1a;color:#fff}
+.pill.demo{background:var(--acc)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#c9d2ee;font:600 15px "Red Hat Text",sans-serif;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px;width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+section{display:none;padding-block:24px 48px}
+section.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+.form .wide{grid-column:span 2}
+@media(max-width:520px){.form .wide{grid-column:1/-1}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cost{font-size:14px;color:var(--mute)}
+.status{min-height:24px;margin:14px 0 6px;font-size:15px;color:var(--mute)}
+.status.err{color:var(--acc);font-weight:600}
+.sample{font-size:14px;color:var(--mute);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px) "Red Hat Display",sans-serif}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hot span{color:#ffe0ec}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:hover td{background:var(--soft)}
+.ch{display:flex;gap:10px;align-items:center;min-width:220px;max-width:340px;white-space:normal}
+.ch a{font-weight:600;text-decoration:none}.ch a:hover{text-decoration:underline}
+.ch small{display:block;color:var(--mute);font-size:13px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.score{display:inline-block;min-width:44px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:700;background:var(--soft)}
+.score.hi{background:var(--acc);color:#fff}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;background:var(--accs);color:var(--acc);font-weight:600;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/9;background:var(--soft);position:relative;display:grid;place-items:center;color:var(--mute);font-weight:700;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.mult{position:absolute;left:8px;top:8px;background:var(--acc);color:#fff;font-weight:700;border-radius:8px;padding:2px 8px;font-size:14px}
+.dur{position:absolute;right:8px;bottom:8px;background:#000c;color:#fff;border-radius:6px;padding:0 6px;font-size:13px}
+.card .b{padding:12px 14px;display:grid;gap:6px;flex:1}
+.card h3{font:600 15px/1.35 "Red Hat Text",sans-serif}
+.card h3 a{text-decoration:none}
+.card .s{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:#2a4aa8;border-color:#2a4aa8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#2a4aa8;border-color:#2a4aa8}}
+.nrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) repeat(4,minmax(70px,.7fr));gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.nrow.h{font-size:13px;color:var(--mute);font-weight:600;padding-top:0}
+.nrow .nm{font-weight:600}
+.nrow .nm button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar{height:26px;background:var(--soft);border-radius:8px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--band);border-radius:8px}
+.bar.top i{background:var(--acc)}
+.bar em{position:absolute;left:10px;top:2px;color:#fff;font-style:normal;font-weight:700;font-size:14px}
+.nrow .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.nrow{grid-template-columns:1fr 1fr}.nrow.h{display:none}.nrow .bar{grid-column:1/-1;order:-1}.nrow .nm{grid-column:1/-1;order:-2}.nrow .v{text-align:left}.nrow .v::before{content:attr(data-l)": ";color:var(--mute);font-size:13px}}
+.hdr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hdr img,.hdr .av{width:72px;height:72px;font-size:28px}
+.hdr h2{font-size:clamp(24px,3vw,34px)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:180px;margin-top:12px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.chart i{flex:1;background:var(--band);border-radius:4px 4px 0 0;min-height:2px}
+:root[data-theme=dark] .chart i{background:#3d5fc4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chart i{background:#3d5fc4}}
+.chart i.o{background:var(--acc)!important}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .in{padding:24px;display:grid;gap:14px}
+dialog ol{margin:0;padding-left:20px;font-size:15px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+details{margin-top:16px;font-size:15px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+td input,td select{min-height:36px;padding:4px 8px;font-size:14px;min-width:110px}
+td .note{min-width:180px}
+.up{color:var(--good);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>Niche radar</h1>
+   <p>Find new YouTube channels that are taking off, the videos breaking out, and niches with room to get in.</p>
+  </div>
+  <div class="meta">
+   <span class="pill" id="mode">Demo data</span>
+   <span class="pill" id="quota"></span>
+   <button class="btn ghost" id="openSet">Settings &amp; API key</button>
+  </div>
+ </div>
+ <div class="wrap"><nav role="tablist" id="tabs">
+  <button role="tab" data-t="finder">Channel finder</button>
+  <button role="tab" data-t="outliers">Outlier videos</button>
+  <button role="tab" data-t="niches">Niche compare</button>
+  <button role="tab" data-t="dive">Channel deep-dive</button>
+  <button role="tab" data-t="saved">Saved &amp; tracking</button>
+ </nav></div>
+</header>
+
+<main class="wrap">
+
+<section id="finder">
+ <div class="panel">
+  <form class="form" id="fForm">
+   <label class="wide">Keywords (comma between several)<input id="f-q" value="reddit stories" placeholder="e.g. history documentary, stoicism"></label>
+   <label>Videos posted in<select id="f-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select></label>
+   <label>Video length<select id="f-len"><option value="any">Any</option><option value="short">Under 4 min</option><option value="medium">4–20 min</option><option value="long">Over 20 min</option></select></label>
+   <label>Depth<select id="f-pages"><option value="1">50 videos</option><option value="2">100 videos</option><option value="3">150 videos</option></select></label>
+   <button class="btn pri" id="fGo">Find channels</button>
+  </form>
+  <div class="form" style="margin-top:14px">
+   <label>Channel age up to<select id="f-age"><option value="0">Any age</option><option value="90">3 months</option><option value="180">6 months</option><option value="365" selected>1 year</option><option value="730">2 years</option></select></label>
+   <label>Min subscribers<input id="f-smin" type="number" min="0" placeholder="0"></label>
+   <label>Max subscribers<input id="f-smax" type="number" min="0" placeholder="no limit"></label>
+   <label>Min avg views / video<input id="f-avg" type="number" min="0" placeholder="0"></label>
+   <label>Max videos on channel<input id="f-vmax" type="number" min="0" placeholder="no limit"></label>
+   <label>Only faceless-style<select id="f-face"><option value="0">Show all</option><option value="1">Keyword match only</option></select></label>
+  </div>
+  <p class="cost" id="fCost"></p>
+ </div>
+ <div class="status" id="fStatus"></div>
+ <div class="kpis" id="fKpis"></div>
+ <div class="panel" style="padding:0"><div class="scroll" id="fTable"></div></div>
+ <details><summary>How the momentum score works</summary>
+  <p>Score (0–100) = log of the channel's lifetime views per day, weighted toward young channels (full weight under 6 months, 80% under a year, 55% under two, 35% after) and boosted when average views per video beat the subscriber count. It favours small, new channels whose videos travel well beyond their subscribers: the usual sign of a niche the algorithm is pushing. "Faceless-style" is a keyword hint from titles and descriptions (stories, facts, explained, documentary, compilation and so on), not a check of the videos themselves; confirm by watching a couple of uploads.</p>
+ </details>
+</section>
+
+<section id="outliers">
+ <div class="panel">
+  <form class="form" id="oForm">
+   <label class="wide">Keyword<input id="o-q" value="history explained"></label>
+   <label>Posted in<select id="o-days"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select></label>
+   <label>Length<select id="o-len"><option value="any">Any</option><option value="short">Under 4 min</option><option value="medium">4–20 min</option><option value="long">Over 20 min</option></select></label>
+   <label>Channel subs up to<input id="o-maxsubs" type="number" min="0" placeholder="no limit"></label>
+   <label>Min views<input id="o-minv" type="number" min="0" value="10000"></label>
+   <label>Sort by<select id="o-sort"><option value="mult">Views ÷ subscribers</option><option value="avg">Views ÷ channel average</option><option value="vpd">Views per day</option><option value="views">Total views</option></select></label>
+   <button class="btn pri" id="oGo">Find outliers</button>
+  </form>
+  <p class="cost">About 101 quota units per search.</p>
+ </div>
+ <div class="status" id="oStatus"></div>
+ <div class="row" id="oTools" hidden><button class="btn sm" id="oCopy">Copy top titles</button><span class="cost">Handy as a swipe file for title ideas.</span></div>
+ <div class="grid" id="oGrid"></div>
+</section>
+
+<section id="niches">
+ <div class="panel">
+  <h2 style="font-size:22px">Pick niches to compare</h2>
+  <p class="cost" style="margin:6px 0 0">Each niche pulls the 50 most-viewed recent videos and checks who made them. High opportunity means lots of views going to small and new channels, spread across many creators.</p>
+  <div class="chips" id="nChips"></div>
+  <div class="form">
+   <label class="wide">Add your own niche<input id="n-add" placeholder="e.g. ancient engineering"></label>
+   <button class="btn" id="nAdd" type="button">Add</button>
+   <label>Window<select id="n-days"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="180">Last 6 months</option></select></label>
+   <button class="btn pri" id="nGo">Compare</button>
+  </div>
+  <p class="cost" id="nCost"></p>
+ </div>
+ <div class="status" id="nStatus"></div>
+ <div class="panel" id="nOut"></div>
+</section>
+
+<section id="dive">
+ <div class="panel">
+  <form class="form" id="dForm">
+   <label class="wide">Channel link, @handle or ID<input id="d-in" placeholder="https://www.youtube.com/@handle"></label>
+   <button class="btn pri" id="dGo">Analyse channel</button>
+  </form>
+  <p class="cost">3 quota units with a link or @handle, 103 with a plain name.</p>
+ </div>
+ <div class="status" id="dStatus"></div>
+ <div id="dOut"></div>
+</section>
+
+<section id="saved">
+ <div class="panel">
+  <div class="row" style="justify-content:space-between">
+   <div><h2 style="font-size:22px">Your watchlist</h2><p class="cost" style="margin:4px 0 0">Refresh every few days: each refresh stores a snapshot, so you see real subscriber growth per day, not just lifetime averages.</p></div>
+   <div class="row">
+    <button class="btn pri" id="sRefresh">Refresh stats</button>
+    <button class="btn" id="sCsv">Download CSV</button>
+    <button class="btn" id="sCopy">Copy CSV</button>
+    <button class="btn" id="sBackup">Backup</button>
+    <label class="btn" style="display:inline-flex;align-items:center;color:inherit;font-size:16px">Restore<input type="file" id="sRestore" accept=".json" hidden></label>
+   </div>
+  </div>
+ </div>
+ <div class="status" id="sStatus"></div>
+ <div class="panel" style="padding:0"><div class="scroll" id="sTable"></div></div>
+</section>
+</main>
+
+<dialog id="set"><form class="in" method="dialog" id="setForm">
+ <h2 style="font-size:24px">Connect to YouTube</h2>
+ <ol>
+  <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, create a project and enable <b>YouTube Data API v3</b>.</li>
+  <li>Go to APIs &amp; Services → Credentials → Create credentials → API key.</li>
+  <li>Restrict the key to YouTube Data API v3 only (leave website restriction off so it works from this file).</li>
+ </ol>
+ <label>API key<input id="k" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+ <div class="form">
+  <label>Region<select id="reg"><option value="">Worldwide</option><option>US</option><option>GB</option><option>CA</option><option>AU</option><option>IN</option><option>DE</option><option>FR</option><option>ES</option><option>BR</option><option>MX</option><option>PH</option><option>NG</option></select></label>
+  <label>Language<select id="lng"><option value="">Any</option><option value="en">English</option><option value="es">Spanish</option><option value="pt">Portuguese</option><option value="de">German</option><option value="fr">French</option><option value="hi">Hindi</option><option value="ar">Arabic</option></select></label>
+ </div>
+ <p class="cost" style="margin:0">The free quota is 10,000 units a day (resets at midnight Pacific). A keyword search costs about 101; looking up channels costs 1 per 50. The key is kept only in this browser.</p>
+ <div class="status" id="kStatus" style="margin:0"></div>
+ <div class="row"><button class="btn pri" value="save" id="kSave">Save</button><button class="btn" type="button" id="kTest">Test key</button><button class="btn" type="button" id="kClear">Use demo data</button><button class="btn" value="cancel" formnovalidate>Close</button></div>
+</form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('nr_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('nr_'+k,JSON.stringify(v))}catch{}}};
+const S={key:LS.get('key',''),region:LS.get('region','US'),lang:LS.get('lang','en')};
+let saved=LS.get('saved',{});
+const chCache=new Map(), demoCh=new Map();
+const demo=()=>!S.key;
+const DAY=864e5;
+const cf=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+const fmt=n=>n==null||isNaN(n)?'—':cf.format(n);
+const age=d=>d<60?Math.round(d)+'d':d<730?Math.round(d/30.4)+'mo':(d/365).toFixed(1)+'y';
+const ageDays=iso=>Math.max(1,(Date.now()-new Date(iso))/DAY);
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const hms=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const FACE=/\b(stories|story|facts?|explained|documentar(y|ies)|history|myster(y|ies)|compilation|animated|animation|narrat\w*|asmr|sleep|relax\w*|lo-?fi|ambient|music|top \d+|reddit|motivation\w*|quotes?|ai\b|recap|summar\w*|countdown|horror|creepy|scary|bible|stoic\w*|psychology|space|universe|minecraft|gameplay|ranking|tier list|what if|biograph\w*|true crime|unsolved|meditation|affirmations?)\b/i;
+
+function ptDate(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}
+function showQuota(){
+ const q=LS.get('quota',{d:'',u:0});const used=q.d===ptDate()?q.u:0;
+ $('#quota').textContent=demo()?'No quota used':`Quota today ${used.toLocaleString()} / 10,000`;
+ $('#mode').textContent=demo()?'Demo data · add API key':'Live YouTube data';
+ $('#mode').className='pill'+(demo()?' demo':'');
+}
+function addQuota(n){const q=LS.get('quota',{d:'',u:0});if(q.d!==ptDate()){q.d=ptDate();q.u=0}q.u+=n;LS.set('quota',q);showQuota()}
+
+/* ---------- YouTube API ---------- */
+async function yt(ep,p,cost){
+ const u=new URL('https://www.googleapis.com/youtube/v3/'+ep);
+ for(const [k,v] of Object.entries(p)) if(v!==''&&v!=null) u.searchParams.set(k,v);
+ u.searchParams.set('key',S.key);
+ let r;
+ try{r=await fetch(u)}catch(e){throw new Error('Could not reach YouTube. Check your connection, and that the API key has no website restriction.')}
+ const j=await r.json().catch(()=>({}));
+ addQuota(cost);
+ if(!r.ok||j.error){
+  const reason=j.error?.errors?.[0]?.reason||'';
+  if(reason==='quotaExceeded') throw new Error('Daily quota used up. It resets at midnight Pacific time.');
+  throw new Error(j.error?.message?.replace(/<[^>]+>/g,'')||('YouTube answered HTTP '+r.status));
+ }
+ return j;
+}
+const isoDur=s=>{const m=(s||'').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return m?(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0):0};
+const th=t=>t?.medium?.url||t?.high?.url||t?.default?.url||'';
+const normV=v=>({id:v.id,title:v.snippet.title,channelId:v.snippet.channelId,channelTitle:v.snippet.channelTitle,publishedAt:v.snippet.publishedAt,views:+(v.statistics?.viewCount||0),likes:+(v.statistics?.likeCount||0),comments:+(v.statistics?.commentCount||0),dur:isoDur(v.contentDetails?.duration),thumb:th(v.snippet.thumbnails)});
+const normC=c=>{const s=c.statistics||{};return{id:c.id,title:c.snippet.title,handle:c.snippet.customUrl||'',publishedAt:c.snippet.publishedAt,subs:s.hiddenSubscriberCount?null:+(s.subscriberCount||0),views:+(s.viewCount||0),videos:+(s.videoCount||0),country:c.snippet.country||'',thumb:c.snippet.thumbnails?.default?.url||'',uploads:c.contentDetails?.relatedPlaylists?.uploads||'',desc:c.snippet.description||''}};
+
+async function videoDetails(ids){
+ const out=[];
+ for(let i=0;i<ids.length;i+=50){const r=await yt('videos',{part:'snippet,statistics,contentDetails',id:ids.slice(i,i+50).join(','),maxResults:50},1);out.push(...r.items.map(normV))}
+ return out;
+}
+async function searchVideos({q,days,duration='any',pages=1}){
+ if(demo()) return demoVideos(q,days,pages,duration);
+ const out=[];let tok='';
+ for(let i=0;i<pages;i++){
+  const s=await yt('search',{part:'snippet',type:'video',q,maxResults:50,order:'viewCount',videoDuration:duration==='any'?'':duration,publishedAfter:new Date(Date.now()-days*DAY).toISOString(),regionCode:S.region,relevanceLanguage:S.lang,pageToken:tok},100);
+  const ids=s.items.map(x=>x.id?.videoId).filter(Boolean);
+  if(ids.length) out.push(...await videoDetails(ids));
+  tok=s.nextPageToken;if(!tok)break;
+ }
+ const seen=new Set();return out.filter(v=>!seen.has(v.id)&&seen.add(v.id));
+}
+async function getChannels(ids,fresh){
+ const uniq=[...new Set(ids)];
+ if(fresh&&!demo()) uniq.forEach(id=>chCache.delete(id));
+ const need=uniq.filter(id=>!chCache.has(id));
+ if(demo()) need.forEach(id=>chCache.set(id,demoCh.get(id)||demoChannelFor(id)));
+ else for(let i=0;i<need.length;i+=50){const r=await yt('channels',{part:'snippet,statistics,contentDetails',id:need.slice(i,i+50).join(','),maxResults:50},1);(r.items||[]).forEach(c=>chCache.set(c.id,normC(c)))}
+ return uniq.map(id=>chCache.get(id)).filter(Boolean);
+}
+async function resolveChannel(input){
+ input=input.trim();if(!input) throw new Error('Paste a channel link, @handle or name.');
+ if(demo()){const id='demo_'+input.replace(/\W/g,'').toLowerCase();const c=demoChannelFor(id,input.replace(/^.*@/,'').replace(/[\/?].*$/,''));chCache.set(c.id,c);return c}
+ let m,r;
+ if(m=input.match(/(UC[\w-]{22})/)) r=await yt('channels',{part:'snippet,statistics,contentDetails',id:m[1]},1);
+ else if(m=input.match(/@([\w.\-·]+)/)) r=await yt('channels',{part:'snippet,statistics,contentDetails',forHandle:'@'+m[1]},1);
+ else{const s=await yt('search',{part:'snippet',type:'channel',q:input,maxResults:1},100);const id=s.items?.[0]?.id?.channelId;if(!id)throw new Error('No channel found for that name.');r=await yt('channels',{part:'snippet,statistics,contentDetails',id},1)}
+ if(!r.items?.length) throw new Error('No channel found. Try the full channel link.');
+ const c=normC(r.items[0]);chCache.set(c.id,c);return c;
+}
+async function getUploads(c){
+ if(demo()) return demoUploads(c);
+ const p=await yt('playlistItems',{part:'contentDetails',playlistId:c.uploads,maxResults:50},1);
+ return videoDetails((p.items||[]).map(x=>x.contentDetails.videoId));
+}
+
+/* ---------- metrics ---------- */
+function metrics(c){
+ const a=ageDays(c.publishedAt),avg=c.videos?c.views/c.videos:0,vpd=c.views/a,spd=c.subs!=null?c.subs/a:null;
+ const youth=a<=180?1:a<=365?.8:a<=730?.55:.35,eff=c.subs?avg/c.subs:1;
+ const score=Math.max(0,Math.min(100,Math.round(Math.log10(vpd+1)*youth*(1+Math.min(eff,3)/3)/8*100)));
+ return{age:a,avg,vpd,spd,score};
+}
+const faceless=(c,titles=[])=>FACE.test(c.title+' '+c.desc+' '+titles.join(' '));
+
+/* ---------- demo data (sample only) ---------- */
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const capw=s=>s.replace(/\b\w/g,x=>x.toUpperCase());
+const PRE=['Quiet','Hidden','Daily','Deep','Odd','Lost','Simply','Midnight','Golden','Tiny','North','Paper'],SUF=['Files','Vault','Explained','Stories','Lab','Archive','Club','Atlas','Minute','Theory','Hour','Desk'];
+function demoChannelFor(id,name){
+ if(demoCh.has(id)) return demoCh.get(id);
+ const R=rng(id),a=Math.round(25+R()**2*2200),subs=Math.round(10**(2.3+R()*4)),videos=Math.max(4,Math.round(4+R()*a/5)),avg=subs*(.25+R()*R()*7);
+ const c={id,title:name?capw(name):PRE[Math.floor(R()*12)]+' '+SUF[Math.floor(R()*12)],handle:'',publishedAt:new Date(Date.now()-a*DAY).toISOString(),subs,views:Math.round(avg*videos),videos,country:'US',thumb:'',uploads:'',desc:'Sample channel'};
+ demoCh.set(id,c);return c;
+}
+function demoVideos(q,days,pages,duration){
+ const R=rng(q.toLowerCase()+days),W=capw(q.split(',')[0].trim()||'Niche'),w0=W.split(' ')[0];
+ const pool=Array.from({length:26},(_,i)=>{const c=demoChannelFor('demo_'+q.replace(/\W/g,'')+i);c.title=(R()<.5?PRE[i%12]+' ':'')+w0+' '+SUF[(i*5)%12];c.desc=q+' sample channel';return c});
+ const T=[`The ${W} nobody talks about`,`${7+Math.floor(R()*20)} ${W} facts that sound fake`,`Why ${W} changed everything`,`The dark truth about ${W}`,`${W} explained in 12 minutes`,`What really happened? (${W})`,`The strangest ${W} story ever told`,`I can't stop thinking about this ${W}`,`${W} that will keep you up at night`,`Every ${W} ranked`];
+ return Array.from({length:Math.min(50*pages,150)},(_,i)=>{const c=pool[Math.floor(R()**1.4*pool.length)],avg=c.views/c.videos,d=Math.max(.5,R()*days);
+  return{id:'dv'+i+q.length,title:T[Math.floor(R()*T.length)],channelId:c.id,channelTitle:c.title,publishedAt:new Date(Date.now()-d*DAY).toISOString(),views:Math.round(avg*10**(R()*1.8-.5)),likes:0,comments:0,dur:duration==='short'?20+R()*200:duration==='long'?1300+R()*3000:120+R()*1400,thumb:''}}).sort((a,b)=>b.views-a.views);
+}
+function demoUploads(c){
+ const R=rng(c.id+'u'),avg=c.views/c.videos,n=Math.min(50,c.videos),step=ageDays(c.publishedAt)/c.videos;
+ return Array.from({length:n},(_,i)=>({id:'du'+i,title:['Episode','Story','Part','Case'][i%4]+' '+(c.videos-i),channelId:c.id,channelTitle:c.title,publishedAt:new Date(Date.now()-(i+R())*step*DAY).toISOString(),views:Math.round(avg*10**(R()*1.6-.6)*(1+(n-i)/n*.0)),likes:0,comments:0,dur:R()<.3?40:300+R()*900,thumb:''}));
+}
+
+/* ---------- ui helpers ---------- */
+const status=(id,msg,err)=>{const e=$(id);e.textContent=msg||'';e.className='status'+(err?' err':'')};
+const avatar=c=>c.thumb?`<img class="av" src="${esc(c.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="av">${esc((c.title||'?')[0])}</span>`;
+const chLink=c=>`https://www.youtube.com/channel/${encodeURIComponent(c.id)}`;
+const vLink=v=>`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+const sampleNote=()=>demo()?'<p class="sample">Sample data for trying the tool. Add your API key in Settings for real channels.</p>':'';
+async function busy(btn,fn,stat){btn.disabled=true;try{await fn()}catch(e){status(stat,e.message,true)}finally{btn.disabled=false}}
+const num=id=>{const v=$(id).value;return v===''?null:+v};
+
+/* ---------- tabs ---------- */
+const TABS=['finder','outliers','niches','dive','saved'];
+function tab(t){if(!TABS.includes(t))t='finder';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));if(t==='saved')renderSaved()}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.t);tab(b.dataset.t)}});
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+/* ---------- save ---------- */
+function snap(c){return{t:Date.now(),subs:c.subs,views:c.views,videos:c.videos}}
+function toggleSave(id,niche){
+ if(saved[id]) delete saved[id];
+ else{const c=chCache.get(id);if(!c)return;saved[id]={ch:c,niche:niche||'',tag:'Unsure',note:'',added:Date.now(),snaps:[snap(c)]}}
+ LS.set('saved',saved);
+ document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b=>b.textContent=saved[id]?'Saved':'Save');
+}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-save]');if(s){toggleSave(s.dataset.save,s.dataset.niche);return}
+ const d=e.target.closest('[data-dive]');if(d){e.preventDefault();$('#d-in').value=d.dataset.dive;history.replaceState(null,'','#dive');tab('dive');runDive()}
+});
+
+/* ---------- channel finder ---------- */
+let F={rows:[],sort:'score',dir:-1,q:''};
+function fCost(){const k=$('#f-q').value.split(',').filter(x=>x.trim()).length||1;$('#fCost').textContent=demo()?'Demo mode: no quota used.':`About ${(k*+$('#f-pages').value*101+2*k).toLocaleString()} quota units for this search. Filters below apply instantly with no extra cost.`}
+['#f-q','#f-pages'].forEach(s=>$(s).addEventListener('input',fCost));
+async function runFinder(){
+ const kws=$('#f-q').value.split(',').map(x=>x.trim()).filter(Boolean);if(!kws.length){status('#fStatus','Type at least one keyword.',true);return}
+ const days=+$('#f-days').value,duration=$('#f-len').value,pages=+$('#f-pages').value;
+ let vids=[];
+ for(const [i,q] of kws.entries()){status('#fStatus',`Searching “${q}” (${i+1} of ${kws.length})…`);vids.push(...(await searchVideos({q,days,duration,pages})).map(v=>({...v,kw:q})))}
+ status('#fStatus','Looking up channels…');
+ const chs=await getChannels(vids.map(v=>v.channelId));
+ const by=new Map();vids.forEach(v=>{if(!by.has(v.channelId))by.set(v.channelId,[]);by.get(v.channelId).push(v)});
+ F.q=kws.join(', ');
+ F.rows=chs.map(c=>{const vs=by.get(c.id)||[],best=vs.reduce((a,b)=>b.views>a.views?b:a,vs[0]),m=metrics(c);
+  return{c,...m,found:vs.length,best,bestMult:best&&c.subs?best.views/c.subs:null,recent:vs.reduce((s,v)=>s+v.views,0),face:faceless(c,vs.map(v=>v.title)),kw:vs[0]?.kw||''}});
+ status('#fStatus',`${vids.length} videos from ${chs.length} channels in the last ${days} days.`);
+ renderFinder();
+}
+const FCOLS=[['score','Momentum'],['age','Age'],['subs','Subs'],['spd','Subs / day'],['vpd','Views / day'],['avg','Avg views / video'],['videos','Videos'],['recent','Views on matching videos'],['bestMult','Best video ÷ subs']];
+function renderFinder(){
+ const amax=+$('#f-age').value,smin=num('#f-smin'),smax=num('#f-smax'),avmin=num('#f-avg'),vmax=num('#f-vmax'),face=$('#f-face').value==='1';
+ const val=(r,k)=>k==='subs'||k==='videos'?r.c[k]:r[k];
+ let rows=F.rows.filter(r=>(!amax||r.age<=amax)&&(smin==null||(r.c.subs??0)>=smin)&&(smax==null||(r.c.subs??Infinity)<=smax)&&(avmin==null||r.avg>=avmin)&&(vmax==null||r.c.videos<=vmax)&&(!face||r.face));
+ rows.sort((a,b)=>((val(a,F.sort)??-1)-(val(b,F.sort)??-1))*F.dir);
+ const kp=[[rows.length,'channels match your filters',1],[rows.filter(r=>r.age<=180).length,'are under 6 months old'],[fmt(median(rows.map(r=>r.vpd))),'median views per day'],[fmt(median(rows.map(r=>r.avg))),'median views per video']];
+ $('#fKpis').innerHTML=F.rows.length?kp.map(([v,l,h])=>`<div class="kpi${h?' hot':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join(''):'';
+ if(!rows.length){$('#fTable').innerHTML=`<div class="empty">${F.rows.length?'No channels pass these filters. Loosen the channel age or subscriber limits.':'Run a search to see channels.'}</div>`;return}
+ $('#fTable').innerHTML=`<table><thead><tr><th>Channel</th>${FCOLS.map(([k,l])=>`<th data-k="${k}">${l}${F.sort===k?(F.dir<0?' ↓':' ↑'):''}</th>`).join('')}<th></th></tr></thead><tbody>${rows.slice(0,300).map(r=>`<tr>
+  <td><div class="ch">${avatar(r.c)}<div><a href="${chLink(r.c)}" target="_blank" rel="noopener">${esc(r.c.title)}</a>${r.face?'<span class="tag">faceless-style</span>':''}<small>${r.best?'Top: '+esc(r.best.title.slice(0,60))+' · '+fmt(r.best.views):''}</small></div></div></td>
+  <td><span class="score${r.score>=60?' hi':''}">${r.score}</span></td><td>${age(r.age)}</td><td>${r.c.subs==null?'hidden':fmt(r.c.subs)}</td><td>${fmt(r.spd)}</td><td>${fmt(r.vpd)}</td><td>${fmt(r.avg)}</td><td>${fmt(r.c.videos)}</td><td>${fmt(r.recent)}</td><td>${r.bestMult==null?'—':r.bestMult.toFixed(1)+'×'}</td>
+  <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-dive="${esc(r.c.id)}">Analyse</button><button class="btn sm" data-save="${esc(r.c.id)}" data-niche="${esc(r.kw)}">${saved[r.c.id]?'Saved':'Save'}</button></div></td></tr>`).join('')}</tbody></table>${sampleNote()}`;
+}
+$('#fTable').addEventListener('click',e=>{const h=e.target.closest('th[data-k]');if(!h)return;const k=h.dataset.k;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=k==='age'?1:-1}renderFinder()});
+['#f-age','#f-smin','#f-smax','#f-avg','#f-vmax','#f-face'].forEach(s=>$(s).addEventListener('input',renderFinder));
+$('#fForm').addEventListener('submit',e=>{e.preventDefault();busy($('#fGo'),runFinder,'#fStatus')});
+
+/* ---------- outliers ---------- */
+let O=[];
+async function runOutliers(){
+ const q=$('#o-q').value.trim();if(!q){status('#oStatus','Type a keyword.',true);return}
+ status('#oStatus','Searching…');
+ const vs=await searchVideos({q,days:+$('#o-days').value,duration:$('#o-len').value,pages:1});
+ const chs=new Map((await getChannels(vs.map(v=>v.channelId))).map(c=>[c.id,c]));
+ O=vs.map(v=>{const c=chs.get(v.channelId);const cavg=c&&c.videos?c.views/c.videos:0;return{v,c,mult:c?.subs?v.views/c.subs:null,avgM:cavg?v.views/cavg:null,vpd:v.views/ageDays(v.publishedAt)}});
+ renderOutliers();
+}
+function renderOutliers(){
+ const maxs=num('#o-maxsubs'),minv=num('#o-minv')||0,k=$('#o-sort').value;
+ const key=r=>k==='mult'?r.mult??r.avgM??0:k==='avg'?r.avgM??0:k==='vpd'?r.vpd:r.v.views;
+ const rows=O.filter(r=>r.v.views>=minv&&(maxs==null||(r.c?.subs??0)<=maxs)).sort((a,b)=>key(b)-key(a));
+ $('#oTools').hidden=!rows.length;
+ status('#oStatus',O.length?`${rows.length} of ${O.length} videos shown.`:'');
+ $('#oGrid').innerHTML=rows.length?rows.map(r=>{const m=k==='avg'?r.avgM:r.mult??r.avgM,lab=k==='avg'?'avg':'subs';return`<article class="card">
+  <a class="thumb" href="${vLink(r.v)}" target="_blank" rel="noopener">${r.v.thumb?`<img src="${esc(r.v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc(r.v.channelTitle)}${m?`<span class="mult">${m>=10?Math.round(m):m.toFixed(1)}× ${lab}</span>`:''}<span class="dur">${hms(r.v.dur)}</span></a>
+  <div class="b"><h3><a href="${vLink(r.v)}" target="_blank" rel="noopener">${esc(r.v.title)}</a></h3>
+  <div class="s"><b style="color:var(--ink)">${fmt(r.v.views)} views</b> · ${fmt(r.vpd)}/day · ${age(ageDays(r.v.publishedAt))} ago</div>
+  <div class="s">${r.c?`<a href="#" data-dive="${esc(r.c.id)}">${esc(r.c.title)}</a> · ${r.c.subs==null?'hidden':fmt(r.c.subs)} subs · ${age(ageDays(r.c.publishedAt))} old`:esc(r.v.channelTitle)}</div>
+  ${r.c?`<div><button class="btn sm" data-save="${esc(r.c.id)}" data-niche="${esc($('#o-q').value)}">${saved[r.c.id]?'Saved':'Save'}</button></div>`:''}</div></article>`}).join('')+`<div style="grid-column:1/-1">${sampleNote()}</div>`:`<div class="empty" style="grid-column:1/-1">${O.length?'No videos pass these filters.':'Search a keyword to see videos beating their channel’s size.'}</div>`;
+}
+['#o-maxsubs','#o-minv','#o-sort'].forEach(s=>$(s).addEventListener('input',renderOutliers));
+$('#oForm').addEventListener('submit',e=>{e.preventDefault();busy($('#oGo'),runOutliers,'#oStatus')});
+$('#oCopy').addEventListener('click',async()=>{const t=[...document.querySelectorAll('#oGrid h3')].slice(0,30).map(h=>h.textContent).join('\n');try{await navigator.clipboard.writeText(t);status('#oStatus','Copied 30 titles.')}catch{status('#oStatus','Copy was blocked by the browser.',true)}});
+
+/* ---------- niche compare ---------- */
+const PRESETS=['reddit stories','scary stories animated','history explained','true crime documentary','stoicism','space facts','geography explained','bible stories','sleep stories','psychology facts','ai animation','luxury lifestyle','personal finance explained','car facts','mythology','unsolved mysteries','lofi music','motivational speech','celebrity biography','what if scenarios'];
+let nList=LS.get('nlist',PRESETS),nSel=new Set(LS.get('nsel',['reddit stories','history explained','stoicism','space facts','mythology'])),N=LS.get('nres',[]);
+function drawChips(){$('#nChips').innerHTML=nList.map(n=>`<button class="chip" type="button" aria-pressed="${nSel.has(n)}" data-n="${esc(n)}">${esc(n)}</button>`).join('');$('#nCost').textContent=demo()?'Demo mode: no quota used.':`${nSel.size} niches selected · about ${(nSel.size*102).toLocaleString()} quota units.`}
+$('#nChips').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;nSel.has(n)?nSel.delete(n):nSel.add(n);LS.set('nsel',[...nSel]);drawChips()});
+$('#nAdd').addEventListener('click',()=>{const v=$('#n-add').value.trim().toLowerCase();if(!v)return;if(!nList.includes(v))nList.unshift(v);nSel.add(v);$('#n-add').value='';LS.set('nlist',nList);LS.set('nsel',[...nSel]);drawChips()});
+$('#n-add').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nAdd').click()}});
+async function runNiches(){
+ const list=[...nSel];if(!list.length){status('#nStatus','Pick at least one niche.',true);return}
+ const days=+$('#n-days').value,res=[];
+ for(const [i,q] of list.entries()){
+  status('#nStatus',`Scanning “${q}” (${i+1} of ${list.length})…`);
+  const vs=(await searchVideos({q,days,pages:1})).slice(0,50);
+  const chs=new Map((await getChannels(vs.map(v=>v.channelId))).map(c=>[c.id,c]));
+  if(!vs.length){res.push({q,n:0,opp:0});continue}
+  const cs=vs.map(v=>chs.get(v.channelId)).filter(Boolean);
+  const small=cs.filter(c=>c.subs!=null&&c.subs<20000).length/vs.length,young=cs.filter(c=>ageDays(c.publishedAt)<365).length/vs.length,uniq=new Set(vs.map(v=>v.channelId)).size/vs.length;
+  const med=median(vs.map(v=>v.views)),mult=median(vs.map(v=>{const c=chs.get(v.channelId);return c?.subs?v.views/c.subs:0}));
+  const demand=Math.min(1,Math.log10(med+1)/6.5);
+  res.push({q,n:vs.length,med,small,young,uniq,mult,opp:Math.round(demand*(.4*small+.35*young+.25*uniq)*100*1.6),days});
+ }
+ const mx=Math.max(...res.map(r=>r.opp),1);res.forEach(r=>r.opp=Math.round(r.opp/mx*100));
+ N=res.sort((a,b)=>b.opp-a.opp);LS.set('nres',demo()?[]:N);
+ status('#nStatus',`Compared ${res.length} niches over the last ${days} days.`);renderNiches();
+}
+const pct=x=>Math.round((x||0)*100)+'%';
+function renderNiches(){
+ if(!N.length){$('#nOut').innerHTML='<div class="empty">Pick niches above and press Compare.</div>';return}
+ $('#nOut').innerHTML=`<div class="nrow h"><span>Niche</span><span>Opportunity (relative, best = 100)</span><span class="v">Median views</span><span class="v">Small channels</span><span class="v">New channels</span><span class="v">Different creators</span></div>`+
+ N.map((r,i)=>`<div class="nrow"><span class="nm"><button data-try="${esc(r.q)}">${esc(r.q)}</button></span><div class="bar${i===0?' top':''}"><i style="width:${Math.max(12,r.opp)}%"></i><em>${r.opp}</em></div>
+  <span class="v" data-l="Median views">${fmt(r.med)}</span><span class="v" data-l="Small channels">${pct(r.small)}</span><span class="v" data-l="New channels">${pct(r.young)}</span><span class="v" data-l="Different creators">${pct(r.uniq)}</span></div>`).join('')+
+ `<p class="cost" style="margin-top:14px">Small channels: share of the top 50 videos made by channels under 20k subscribers. New channels: made by channels under a year old. Different creators: how spread out the top videos are (low means a few big channels own the niche). Click a niche to find its channels.</p>${sampleNote()}`;
+}
+$('#nOut').addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;$('#f-q').value=b.dataset.try;$('#f-days').value='90';fCost();history.replaceState(null,'','#finder');tab('finder');busy($('#fGo'),runFinder,'#fStatus')});
+$('#nGo').addEventListener('click',()=>busy($('#nGo'),runNiches,'#nStatus'));
+
+/* ---------- deep dive ---------- */
+async function runDive(){
+ busy($('#dGo'),async()=>{
+  status('#dStatus','Loading channel…');
+  const c=await resolveChannel($('#d-in').value),m=metrics(c);
+  status('#dStatus','Loading recent uploads…');
+  const ups=(await getUploads(c)).sort((a,b)=>new Date(b.publishedAt)-new Date(a.publishedAt));
+  const med=median(ups.map(v=>v.views)),span=ups.length>1?ageDays(ups[ups.length-1].publishedAt)-ageDays(ups[0].publishedAt):0;
+  const perWeek=span>0?(ups.length-1)/span*7:0,shorts=ups.filter(v=>v.dur&&v.dur<=180).length;
+  const last=ups.slice(0,30).reverse(),mx=Math.max(...last.map(v=>v.views),1);
+  const out=[...ups].map(v=>({v,x:med?v.views/med:0})).sort((a,b)=>b.x-a.x);
+  const sv=saved[c.id];let growth='';
+  if(sv&&sv.snaps.length>1){const a=sv.snaps[0],b=sv.snaps[sv.snaps.length-1],d=(b.t-a.t)/DAY;if(d>.5&&a.subs!=null&&b.subs!=null)growth=`<div class="kpi"><b class="up">+${fmt((b.subs-a.subs)/d)}</b><span>subs per day since you saved it</span></div>`}
+  const k=[[m.score,'momentum score',1],[age(m.age),'channel age'],[c.subs==null?'hidden':fmt(c.subs),'subscribers'],[fmt(c.views),'total views'],[fmt(m.vpd),'views per day, lifetime'],[fmt(med),'median views, last '+ups.length],[perWeek.toFixed(1),'uploads per week'],[ups.length?pct(shorts/ups.length):'—','Shorts among recent']];
+  $('#dOut').innerHTML=`<div class="panel" style="margin-top:8px"><div class="hdr">${avatar(c)}<div style="flex:1"><h2>${esc(c.title)}${faceless(c,ups.map(v=>v.title))?'<span class="tag">faceless-style</span>':''}</h2><p class="cost" style="margin:4px 0 0">${[c.handle,c.country].filter(Boolean).map(esc).join(' · ')}${c.handle||c.country?' · ':''}started ${esc(new Date(c.publishedAt).toLocaleDateString())} · ${fmt(c.videos)} videos</p></div>
+   <div class="row"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${chLink(c)}" target="_blank" rel="noopener">Open on YouTube</a><button class="btn pri" data-save="${esc(c.id)}">${saved[c.id]?'Saved':'Save'}</button></div></div>
+   <div class="kpis">${k.map(([v,l,h])=>`<div class="kpi${h?' hot':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('')}${growth}</div>
+   <h3 style="font-size:18px">Views on the last ${last.length} uploads</h3><p class="cost" style="margin:2px 0 0">Magenta bars are outliers: more than twice the channel's median.</p>
+   <div class="chart">${last.map(v=>`<i class="${v.views>2*med?'o':''}" style="height:${Math.max(1,v.views/mx*100)}%" title="${esc(v.title)} · ${fmt(v.views)}"></i>`).join('')}</div>
+   <div class="axis"><span>older</span><span>newest</span></div></div>
+   <div class="panel" style="margin-top:16px;padding:0"><div class="scroll"><table><thead><tr><th>Upload, best first</th><th>Views</th><th>× median</th><th>Posted</th><th>Length</th></tr></thead><tbody>${out.map(({v,x})=>`<tr><td><div class="ch" style="max-width:520px"><a href="${vLink(v)}" target="_blank" rel="noopener">${esc(v.title)}</a></div></td><td>${fmt(v.views)}</td><td>${x>=2?`<span class="score hi">${x.toFixed(1)}×</span>`:x.toFixed(1)+'×'}</td><td>${age(ageDays(v.publishedAt))} ago</td><td>${hms(v.dur)}</td></tr>`).join('')}</tbody></table></div></div>${sampleNote()}`;
+  status('#dStatus','');
+ },'#dStatus');
+}
+$('#dForm').addEventListener('submit',e=>{e.preventDefault();runDive()});
+
+/* ---------- saved ---------- */
+function growthOf(s){const a=s.snaps[0],b=s.snaps[s.snaps.length-1],d=(b.t-a.t)/DAY;return d>.5&&a.subs!=null&&b.subs!=null?(b.subs-a.subs)/d:null}
+function renderSaved(){
+ const list=Object.values(saved).sort((a,b)=>b.added-a.added);
+ if(!list.length){$('#sTable').innerHTML='<div class="empty">Nothing saved yet. Press Save on any channel in the finder, outliers or deep-dive.</div>';return}
+ $('#sTable').innerHTML=`<table><thead><tr><th>Channel</th><th>Niche</th><th>Format</th><th>Subs</th><th>Subs / day (tracked)</th><th>Subs / day (lifetime)</th><th>Avg views / video</th><th>Age</th><th>Momentum</th><th>Notes</th><th></th></tr></thead><tbody>${list.map(s=>{const c=s.ch,m=metrics(c),g=growthOf(s);return`<tr data-id="${esc(c.id)}">
+  <td><div class="ch">${avatar(c)}<div><a href="#" data-dive="${esc(c.id)}">${esc(c.title)}</a><small>${s.snaps.length} snapshot${s.snaps.length>1?'s':''} · saved ${esc(new Date(s.added).toLocaleDateString())}</small></div></div></td>
+  <td><input data-f="niche" value="${esc(s.niche)}" aria-label="Niche"></td>
+  <td><select data-f="tag" aria-label="Format">${['Faceless','Has face','Unsure'].map(t=>`<option${t===s.tag?' selected':''}>${t}</option>`).join('')}</select></td>
+  <td>${c.subs==null?'hidden':fmt(c.subs)}</td><td>${g==null?'<span class="cost">refresh later</span>':`<span class="up">${g>=0?'+':''}${fmt(g)}</span>`}</td><td>${fmt(m.spd)}</td><td>${fmt(m.avg)}</td><td>${age(m.age)}</td><td><span class="score${m.score>=60?' hi':''}">${m.score}</span></td>
+  <td><input class="note" data-f="note" value="${esc(s.note)}" placeholder="Idea, angle, thumbnail style…" aria-label="Notes"></td>
+  <td><button class="btn sm" data-del="${esc(c.id)}">Remove</button></td></tr>`}).join('')}</tbody></table>`;
+}
+$('#sTable').addEventListener('change',e=>{const f=e.target.dataset.f,id=e.target.closest('tr')?.dataset.id;if(f&&saved[id]){saved[id][f]=e.target.value;LS.set('saved',saved)}});
+$('#sTable').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete saved[b.dataset.del];LS.set('saved',saved);renderSaved()}});
+$('#sRefresh').addEventListener('click',()=>busy($('#sRefresh'),async()=>{
+ const ids=Object.keys(saved);if(!ids.length)return;
+ if(demo()){status('#sStatus','Add your API key to refresh real stats.',true);return}
+ status('#sStatus','Refreshing…');
+ const chs=await getChannels(ids,true);
+ chs.forEach(c=>{const s=saved[c.id];s.ch=c;s.snaps.push(snap(c));if(s.snaps.length>300)s.snaps.splice(1,1)});
+ LS.set('saved',saved);status('#sStatus',`Updated ${chs.length} channels for ${Math.ceil(ids.length/50)} quota unit${ids.length>50?'s':''}.`);renderSaved();
+},'#sStatus'));
+function csv(){
+ const h=['channel','url','niche','format','subscribers','tracked_subs_per_day','lifetime_subs_per_day','total_views','videos','avg_views_per_video','age_days','momentum','notes'];
+ const q=x=>{const s=String(x??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ return[h.join(',')].concat(Object.values(saved).map(s=>{const c=s.ch,m=metrics(c),g=growthOf(s);return[c.title,chLink(c),s.niche,s.tag,c.subs,g==null?'':Math.round(g),m.spd==null?'':Math.round(m.spd),c.views,c.videos,Math.round(m.avg),Math.round(m.age),m.score,s.note].map(q).join(',')})).join('\n');
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('#sCsv').addEventListener('click',()=>download('niche-radar-watchlist.csv',csv(),'text/csv'));
+$('#sCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv());status('#sStatus','CSV copied. Paste it into a spreadsheet.')}catch{status('#sStatus','Copy was blocked by the browser.',true)}});
+$('#sBackup').addEventListener('click',()=>download('niche-radar-backup.json',JSON.stringify({saved,nlist:nList},null,1),'application/json'));
+$('#sRestore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.saved)throw 0;Object.assign(saved,j.saved);if(j.nlist){nList=j.nlist;LS.set('nlist',nList);drawChips()}LS.set('saved',saved);renderSaved();status('#sStatus','Backup restored.')}catch{status('#sStatus','That file is not a Niche radar backup.',true)}e.target.value=''});
+
+/* ---------- settings ---------- */
+const dlg=$('#set');
+$('#openSet').addEventListener('click',()=>{$('#k').value=S.key;$('#reg').value=S.region;$('#lng').value=S.lang;status('#kStatus','');dlg.showModal()});
+function applyKey(){S.key=$('#k').value.trim();S.region=$('#reg').value;S.lang=$('#lng').value;LS.set('key',S.key);LS.set('region',S.region);LS.set('lang',S.lang);chCache.clear();showQuota();fCost();drawChips()}
+$('#setForm').addEventListener('submit',e=>{if(e.submitter?.value==='save'){applyKey();status('#fStatus',demo()?'Using demo data.':'API key saved. Run a search to get live results.');F.rows=[];renderFinder()}});
+$('#kTest').addEventListener('click',async()=>{const old=S.key;S.key=$('#k').value.trim();if(!S.key){status('#kStatus','Paste a key first.',true);S.key=old;return}status('#kStatus','Testing…');try{await yt('i18nRegions',{part:'snippet',hl:'en'},1);status('#kStatus','The key works. Press Save.')}catch(e){status('#kStatus',e.message,true)}S.key=old;showQuota()});
+$('#kClear').addEventListener('click',()=>{$('#k').value='';applyKey();dlg.close();F.rows=[];busy($('#fGo'),runFinder,'#fStatus')});
+
+/* ---------- start ---------- */
+showQuota();fCost();drawChips();renderNiches();renderOutliers();renderSaved();
+tab(location.hash.slice(1));
+if(demo()){busy($('#fGo'),runFinder,'#fStatus');busy($('#oGo'),runOutliers,'#oStatus');if(!N.length)runNiches().catch(()=>{})}
+else{renderFinder();status('#fStatus','Ready. Type keywords and press Find channels.')}
+}
+</script>
+</body>
+</html>
